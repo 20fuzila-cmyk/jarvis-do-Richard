@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#04070d" />
-    <meta name="jarvis-version" content="2026.12.30.2" />
+    <meta name="jarvis-version" content="2026.12.30.3" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -970,7 +970,16 @@
               </select>
               <button class="btn secondary" id="ttsPreviewBtn" type="button">Ouvir exemplo</button>
             </div>
-            <p class="tts-note">É a voz de quando ele responde seu áudio ou lê a resposta em voz alta: <strong>neural, calma e fluida</strong>, sem aquele tom de robô. Ela roda <strong>grátis pela ponte</strong> (o bloco em “Ponte com o Termux” aqui em cima instala tudo uma vez). Se a ponte estiver desligada ou antiga, ele usa a voz do navegador, ajustada pra ficar mais tranquila. Enquanto ele fala, aparece o botão <strong>Parar de falar</strong> lá em cima.</p>
+            <div class="voice-row">
+              <label for="ttsRateSelect">Velocidade da voz</label>
+              <select id="ttsRateSelect">
+                <option value="-12%">Devagar — bem tranquila</option>
+                <option value="+0%" selected>Normal — fluida, sem arrastar</option>
+                <option value="+12%">Rápida — direto ao ponto</option>
+              </select>
+            </div>
+            <p class="tts-note" id="ttsBridgeState">Verificando a ponte…</p>
+            <p class="tts-note">É a voz de quando ele responde seu áudio ou lê a resposta em voz alta: <strong>neural, calma e fluida</strong>, sem aquele tom de robô. Ela roda <strong>grátis pela ponte</strong> e agora começa a falar na primeira frase, já buscando o resto enquanto fala, sem buraco entre as frases. Frase repetida sai da memória na hora. Se a ponte estiver desligada ou antiga, ele usa a voz do navegador, ajustada pra ficar mais tranquila. Enquanto ele fala, aparece o botão <strong>Parar de falar</strong> lá em cima.</p>
             <div class="voice-row">
               <label for="voiceSelect">Voz da ligação ao vivo</label>
               <select id="voiceSelect">
@@ -1090,6 +1099,7 @@
         var COOLDOWN_STORAGE = "jarvis_chaves_limite"; // chave/modelo no limite até quando
         var VOICE_STORAGE = "jarvis_voz_nome";
         var TTS_VOICE_STORAGE = "jarvis_voz_respostas"; // voz neural das respostas faladas
+        var TTS_RATE_STORAGE = "jarvis_voz_velocidade"; // velocidade da voz das respostas
         var HISTORY_STORAGE = "jarvis_historico";
         var FACTS_STORAGE = "jarvis_memoria_fatos";
         var REMINDERS_STORAGE = "jarvis_lembretes";
@@ -1116,6 +1126,7 @@
         var voiceSelect = document.getElementById("voiceSelect");
         var ttsVoiceSelect = document.getElementById("ttsVoiceSelect");
         var ttsPreviewBtn = document.getElementById("ttsPreviewBtn");
+        var ttsRateSelect = document.getElementById("ttsRateSelect");
         var stopSpeakBtn = document.getElementById("stopSpeakBtn");
         var providerLabelEl = document.getElementById("providerLabel");
         var composer = document.getElementById("composer");
@@ -1220,8 +1231,8 @@
         // Ação de app esperando só o nome (ex.: "desinstala um app" e depois
         // ele fala só "o nome é maxnote"): completa sem repetir o verbo.
         var pendingAppAction = null; // {action:"uninstall"|"open", name, at, cardShown}
-        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+
-        var PAGE_VERSION = "2026.12.30.2"; // versão desta página (meta jarvis-version)
+        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+, voz rápida c/ memória = 9+
+        var PAGE_VERSION = "2026.12.30.3"; // versão desta página (meta jarvis-version)
         var bridgeAutoUpdate = false; // ponte busca versão nova no GitHub sozinha
         var diskPageVersion = "";     // versão do jarvis.html no aparelho (/api/ping)
         var diskPageHash = "";        // hash do jarvis.html no aparelho
@@ -1294,11 +1305,22 @@
           try { localStorage.setItem(TTS_VOICE_STORAGE, ttsVoiceSelect.value); } catch (e) {}
           previewTtsVoice();
         });
+        try {
+          var savedTtsRate = localStorage.getItem(TTS_RATE_STORAGE);
+          if (savedTtsRate) ttsRateSelect.value = savedTtsRate;
+          if (!ttsRateSelect.value) ttsRateSelect.value = "+0%";
+        } catch (e) {}
+        ttsRateSelect.addEventListener("change", function () {
+          try { localStorage.setItem(TTS_RATE_STORAGE, ttsRateSelect.value); } catch (e) {}
+          previewTtsVoice();
+        });
         ttsPreviewBtn.addEventListener("click", previewTtsVoice);
         stopSpeakBtn.addEventListener("click", stopSpeaking);
         function previewTtsVoice() {
           if (!bridgeOnline || !bridgeTts) {
             addSystem("Richard, a voz nova e calma roda pela ponte. Se ela estiver desligada ou antiga, cola o bloco novo uma vez em Ajustes → Ponte com o Termux. Por enquanto você vai ouvir a voz do navegador, já ajustada pra ficar mais tranquila.");
+          } else if (bridgeVersion < 9) {
+            addSystem("Richard, sua ponte ainda é a antiga: a voz já está mais rápida por esta página, mas pra velocidade valer de verdade cola o bloco uma vez em Ajustes → Ponte com o Termux.");
           }
           speakReply("Oi, Richard. Sou o Jarvis, agora com a voz mais calma e fluida. Assim fica bem melhor pra conversar, né?");
         }
@@ -2779,7 +2801,7 @@
            Com a ponte ligada (v7+), a resposta falada vem do edge-tts no
            Termux (voz neural da Microsoft, grátis, sem chave): POST /api/tts
            devolve o mp3. Sem ponte, ponte antiga ou qualquer falha, cai pra
-           voz do navegador ajustada (mais lenta, tom natural, melhor voz
+           voz do navegador ajustada (tom natural, melhor voz
            pt-BR do aparelho). Texto longo vai em pedaços por frase, tocando
            um atrás do outro, e o botão "Parar de falar" corta na hora. */
         var speakToken = 0;        // geração atual da fala (parar/trocar invalida o resto)
@@ -2814,40 +2836,71 @@
           t = t.replace(/\s+/g, " ").trim();
           return t;
         }
-        // Pedaços por frase (até ~240 letras): começa a falar rápido e não
-        // engasga em texto longo, nem na voz neural nem na do navegador.
+        // Pedaços pra falar sem esperar: o PRIMEIRO é pequeno (primeira
+        // frase, ou até a primeira vírgula se ela for longa) pra voz
+        // começar quase na hora; os seguintes juntam frases até ~220
+        // letras e são buscados em paralelo enquanto o atual toca.
         function chunkSpeech(text) {
           var sentences = text.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [text];
-          var chunks = [], cur = "";
-          sentences.forEach(function (s) {
-            s = s.trim();
-            if (!s) return;
-            while (s.length > 240) {
-              var cut = s.lastIndexOf(" ", 240);
-              if (cut < 80) cut = 240;
-              if (cur) { chunks.push(cur); cur = ""; }
-              chunks.push(s.slice(0, cut).trim());
-              s = s.slice(cut).trim();
+          sentences = sentences.map(function (x) { return x.trim(); }).filter(Boolean);
+          if (!sentences.length) return [text];
+          var chunks = [];
+          var first = sentences.shift();
+          if (first.length > 110) {
+            var cut = -1;
+            [", ", "; ", ": ", " — ", " - "].forEach(function (sep) {
+              var i = first.indexOf(sep, 35);
+              if (i > 0 && i <= 110 && i > cut) cut = i + sep.trim().length;
+            });
+            if (cut < 0) {
+              cut = first.lastIndexOf(" ", 100);
+              if (cut < 40) cut = 100;
             }
-            if (cur && (cur.length + 1 + s.length) > 240) { chunks.push(cur); cur = s; }
-            else cur = cur ? cur + " " + s : s;
+            chunks.push(first.slice(0, cut).trim());
+            var restFirst = first.slice(cut).trim();
+            if (restFirst) sentences.unshift(restFirst);
+          } else {
+            chunks.push(first);
+          }
+          var cur = "";
+          sentences.forEach(function (sent) {
+            var s2 = sent;
+            while (s2.length > 220) {
+              var c = s2.lastIndexOf(" ", 220);
+              if (c < 80) c = 220;
+              if (cur) { chunks.push(cur); cur = ""; }
+              chunks.push(s2.slice(0, c).trim());
+              s2 = s2.slice(c).trim();
+            }
+            if (cur && (cur.length + 1 + s2.length) > 220) { chunks.push(cur); cur = s2; }
+            else cur = cur ? cur + " " + s2 : s2;
           });
           if (cur) chunks.push(cur);
-          return chunks;
+          return chunks.filter(Boolean);
         }
         function neuralTtsReady() {
           return bridgeOnline && bridgeTts && Date.now() >= neuralTtsBrokenUntil;
         }
+        // Memória da voz nesta página: frase repetida (exemplo, avisos)
+        // toca na hora, sem ir à ponte de novo. A ponte nova (v9+) também
+        // guarda do lado dela, então vale mesmo depois de recarregar.
+        var ttsBlobCache = {};      // chave -> Blob
+        var ttsBlobCacheOrder = []; // ordem p/ descartar as mais velhas
+        function ttsRate() {
+          var r = (ttsRateSelect && ttsRateSelect.value) || "+0%";
+          return (r === "-12%" || r === "+12%") ? r : "+0%";
+        }
         function fetchTtsChunk(text) {
+          var voice = (ttsVoiceSelect && ttsVoiceSelect.value) || "pt-BR-FranciscaNeural";
+          var rate = ttsRate();
+          var key = voice + "|" + rate + "|" + text;
+          if (ttsBlobCache[key]) return Promise.resolve(ttsBlobCache[key]);
           var controller = window.AbortController ? new AbortController() : null;
           var timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
           return fetch("/api/tts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              text: text,
-              voice: (ttsVoiceSelect && ttsVoiceSelect.value) || "pt-BR-FranciscaNeural"
-            }),
+            body: JSON.stringify({ text: text, voice: voice, rate: rate }),
             signal: controller ? controller.signal : undefined
           }).then(function (r) {
             if (timer) clearTimeout(timer);
@@ -2855,21 +2908,36 @@
             return r.blob();
           }).then(function (blob) {
             if (!blob || blob.size < 200) throw new Error("áudio vazio da ponte");
-            return URL.createObjectURL(blob);
+            ttsBlobCache[key] = blob;
+            ttsBlobCacheOrder.push(key);
+            while (ttsBlobCacheOrder.length > 40) {
+              delete ttsBlobCache[ttsBlobCacheOrder.shift()];
+            }
+            return blob;
           }, function (err) {
             if (timer) clearTimeout(timer);
             throw err;
           });
         }
-        function playTtsUrl(url, token) {
+        function playTtsBlob(blob, token) {
+          var url = URL.createObjectURL(blob);
           return new Promise(function (resolve, reject) {
             var audio = new Audio(url);
             speakAudio = audio;
             speakAudioUrl = url;
+            // Ponte antiga ignora a velocidade escolhida e fala a -5%:
+            // compensa aqui, sem mudar o tom, pra já ficar fluida.
+            if (bridgeVersion < 9) {
+              try {
+                audio.preservesPitch = true;
+                audio.playbackRate = ttsRate() === "-12%" ? 0.92
+                  : ttsRate() === "+12%" ? 1.18 : 1.06;
+              } catch (e) {}
+            }
             audio.onended = function () { resolve(); };
             audio.onerror = function () { reject(new Error("não tocou o áudio")); };
-            var p = audio.play();
-            if (p && p.catch) p.catch(reject);
+            var pr = audio.play();
+            if (pr && pr.catch) pr.catch(reject);
           }).then(function () {
             if (speakAudioUrl === url) {
               try { URL.revokeObjectURL(url); } catch (e) {}
@@ -2878,25 +2946,28 @@
             if (token === speakToken) speakAudio = null;
           });
         }
-        // Toca os pedaços em sequência, já buscando o próximo enquanto o
-        // atual toca (sem buraco entre as frases). Se algo falhar no meio,
-        // o resto sai na voz do navegador — nunca fica mudo.
+        // Toca em sequência, mas busca os próximos pedaços EM PARALELO
+        // (até 3 à frente) enquanto o atual toca: quando um acaba, o
+        // seguinte já está na mão — sem buraco entre as frases. Se algo
+        // falhar no meio, o resto sai na voz do navegador.
         function speakNeural(chunks, token) {
-          var pending = fetchTtsChunk(chunks[0]);
-          pending.catch(function () {}); // erro tratado no passo abaixo
+          var pending = [];
+          var ensure = function (upto) {
+            for (var j = 0; j < chunks.length && j <= upto; j++) {
+              if (!pending[j]) {
+                pending[j] = fetchTtsChunk(chunks[j]);
+                pending[j].catch(function () {}); // erro tratado no passo
+              }
+            }
+          };
+          ensure(2);
           var step = function (i) {
             if (token !== speakToken) return Promise.resolve();
             if (i >= chunks.length) { setSpeakingUI(false); return Promise.resolve(); }
-            return pending.then(function (url) {
-              if (token !== speakToken) {
-                try { URL.revokeObjectURL(url); } catch (e) {}
-                return null;
-              }
-              if (i + 1 < chunks.length) {
-                pending = fetchTtsChunk(chunks[i + 1]);
-                pending.catch(function () {});
-              }
-              return playTtsUrl(url, token).then(function () { return step(i + 1); });
+            ensure(i + 3);
+            return pending[i].then(function (blob) {
+              if (token !== speakToken) return null;
+              return playTtsBlob(blob, token).then(function () { return step(i + 1); });
             }).catch(function () {
               if (token !== speakToken) return null;
               neuralTtsBrokenUntil = Date.now() + 5 * 60 * 1000;
@@ -2934,7 +3005,7 @@
             chunks.forEach(function (chunk, i) {
               var utter = new SpeechSynthesisUtterance(chunk);
               utter.lang = "pt-BR";
-              utter.rate = 0.95;
+              utter.rate = ttsRate() === "-12%" ? 0.88 : ttsRate() === "+12%" ? 1.12 : 1.0;
               utter.pitch = 1.0;
               if (voice) utter.voice = voice;
               if (i === chunks.length - 1) {
@@ -3965,17 +4036,40 @@ except Exception:
 TTS_VOICES = {"pt-BR-FranciscaNeural", "pt-BR-AntonioNeural",
               "pt-BR-ThalitaMultilingualNeural"}
 TTS_DEFAULT_VOICE = "pt-BR-FranciscaNeural"
+# Velocidade escolhida nos Ajustes da pagina. Normal = +0% (fluida,
+# sem arrastar; antes era -5% fixo e parecia travada).
+TTS_RATES = {"-12%", "+0%", "+12%"}
+TTS_DEFAULT_RATE = "+0%"
+# Memoria da voz: frase repetida (avisos, exemplo) volta na hora, sem
+# ir buscar de novo. Chave = hash de voz+velocidade+texto.
+TTS_CACHE = {}
+TTS_CACHE_ORDER = []
+TTS_CACHE_LOCK = threading.Lock()
+TTS_CACHE_MAX = 60
 
-def synth_tts(text, voice):
-    # Um pouquinho mais lenta que o padrao: calma, sem arrastar.
+def synth_tts(text, voice, rate=TTS_DEFAULT_RATE):
+    key = hashlib.sha256(
+        (voice + "|" + rate + "|" + text).encode("utf-8")).hexdigest()
+    with TTS_CACHE_LOCK:
+        cached = TTS_CACHE.get(key)
+    if cached:
+        return cached
     async def collect():
-        communicate = edge_tts.Communicate(text, voice, rate="-5%")
+        communicate = edge_tts.Communicate(text, voice, rate=rate)
         audio = bytearray()
         async for chunk in communicate.stream():
             if chunk.get("type") == "audio" and chunk.get("data"):
                 audio.extend(chunk["data"])
         return bytes(audio)
-    return asyncio.run(asyncio.wait_for(collect(), timeout=30))
+    audio = asyncio.run(asyncio.wait_for(collect(), timeout=30))
+    if audio:
+        with TTS_CACHE_LOCK:
+            if key not in TTS_CACHE:
+                TTS_CACHE[key] = audio
+                TTS_CACHE_ORDER.append(key)
+                while len(TTS_CACHE_ORDER) > TTS_CACHE_MAX:
+                    TTS_CACHE.pop(TTS_CACHE_ORDER.pop(0), None)
+    return audio
 
 def shell_path():
     candidates = [os.environ.get("SHELL", ""),
@@ -4895,9 +4989,9 @@ class Handler(BaseHTTPRequestHandler):
             adb_state = adb_state_snapshot()
             disk_version, disk_hash = disk_page_info()
             self.send_json(200, {"ok": True, "ponte": "jarvis-termux",
-                                 "version": 8, "agents": True, "adb": True,
+                                 "version": 9, "agents": True, "adb": True,
                                  "labels": True, "auto_reconnect": True,
-                                 "tts": TTS_AVAILABLE,
+                                 "tts": TTS_AVAILABLE, "tts_fast": True,
                                  "auto_update": True,
                                  "page_version": disk_version,
                                  "page_hash": disk_hash,
@@ -5021,7 +5115,7 @@ class Handler(BaseHTTPRequestHandler):
                                  "photo": str(photo_path) if photo_path else ""})
             return
         if path == "/api/tts":
-            # Voz neural: recebe {text, voice} e devolve o mp3 falado.
+            # Voz neural: recebe {text, voice, rate} e devolve o mp3 falado.
             # Qualquer falha vira erro JSON e a pagina cai pra voz do
             # navegador sozinha (nunca fica mudo).
             if not TTS_AVAILABLE:
@@ -5035,8 +5129,11 @@ class Handler(BaseHTTPRequestHandler):
             voice = str(payload.get("voice") or "").strip()
             if voice not in TTS_VOICES:
                 voice = TTS_DEFAULT_VOICE
+            rate = str(payload.get("rate") or "").strip()
+            if rate not in TTS_RATES:
+                rate = TTS_DEFAULT_RATE
             try:
-                audio = synth_tts(text, voice)
+                audio = synth_tts(text, voice, rate)
             except Exception as err:
                 self.send_json(502, {"ok": False,
                                      "error": "voz neural falhou: " + str(err)})
@@ -5112,7 +5209,7 @@ sleep 5
 BOOTEOF
 chmod +x ~/.shortcuts/Jarvis.sh ~/.termux/boot/jarvis.sh
 ~/ligar-jarvis.sh
-echo "Pronto! Abre http://localhost:8080/jarvis.html e testa: desinstala o WiFiman (e a voz nova em Ajustes > Ouvir exemplo)"
+echo "Pronto! Abre http://localhost:8080/jarvis.html e testa: desinstala o WiFiman (e a voz rapida em Ajustes > Ouvir exemplo, com velocidade a escolher)"
 echo "Automatico ligado: a ponte procura a porta nova da depuracao e conecta sozinha."
 echo "Atualizacao automatica ligada: versoes novas chegam sozinhas do GitHub."
 echo "Nunca mais baixar nem trocar arquivo na mao: o aviso verde na pagina te chama."
@@ -5296,6 +5393,19 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
           return d.toLocaleDateString("pt-BR") + " às " +
             d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         }
+        function updateTtsUI() {
+          var el = document.getElementById("ttsBridgeState");
+          if (!el) return;
+          if (!bridgeOnline) {
+            el.textContent = "Ponte desligada agora: a voz sai pelo navegador. Toca no atalho Jarvis da tela inicial pra ligar a ponte e voltar a voz neural.";
+          } else if (!bridgeTts) {
+            el.textContent = "Sua ponte ainda não tem a voz neural: cola o bloco em \u201cPonte com o Termux\u201d aqui em cima uma vez só. Por enquanto a voz sai pelo navegador.";
+          } else if (bridgeVersion < 9) {
+            el.textContent = "Sua ponte ainda é a antiga: a voz já ficou mais rápida e sem buracos só com esta atualização da página, mas pra velocidade escolhida aqui valer de verdade e a voz guardar as frases na memória, cola o bloco em \u201cPonte com o Termux\u201d aqui em cima uma vez só. Depois disso, nunca mais.";
+          } else {
+            el.textContent = "Ponte nova \u2713 voz rápida, com memória das frases repetidas e a velocidade que você escolher aqui.";
+          }
+        }
         function updateAutoUpdateUI() {
           var el = document.getElementById("autoUpdateState");
           if (el) {
@@ -5336,7 +5446,7 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             bridgeOnline = false; bridgeChecked = true; bridgeVersion = 0; bridgeTts = false;
             bridgeAutoUpdate = false;
             adbConnected = false; adbAddress = ""; setBridgeUI("off");
-            updateAutoUpdateUI();
+            updateAutoUpdateUI(); updateTtsUI();
             return Promise.resolve(false);
           }
           return bridgeFetch("/api/ping", {}, 2500).then(function (data) {
@@ -5350,7 +5460,7 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             pageUpdatedAt = bridgeOnline ? (parseInt(data.page_updated_at, 10) || 0) : 0;
             updateLastCheck = bridgeOnline ? (parseInt(data.update_last_check, 10) || 0) : 0;
             updateError = bridgeOnline ? String(data.update_error || "") : "";
-            updateAutoUpdateUI();
+            updateAutoUpdateUI(); updateTtsUI();
             var wasAdbConnected = adbConnected;
             var hadAdbState = adbKnown;
             adbConnected = !!(bridgeOnline && data && data.adb_connected);
@@ -5368,7 +5478,7 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             bridgeAutoUpdate = false;
             adbConnected = false; adbAddress = ""; adbKnown = false;
             setBridgeUI("off");
-            updateAutoUpdateUI();
+            updateAutoUpdateUI(); updateTtsUI();
             if (!callActive && recState === "idle" && !textBusy) idleState();
             return false;
           });
