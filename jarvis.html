@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#04070d" />
-    <meta name="jarvis-version" content="2026.12.30.1" />
+    <meta name="jarvis-version" content="2026.12.30.2" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -658,6 +658,28 @@
         background: rgba(10, 40, 30, 0.85); border-color: rgba(94, 234, 160, 0.55);
         color: var(--ok);
       }
+      /* Tudo ligado: só uma faixinha fina de uma linha, com X pra esconder.
+         O botão grande Depuração só aparece quando falta conectar algo. */
+      .auto-bar { touch-action: pan-y; }
+      .auto-bar[data-auto="ready"] {
+        flex-wrap: nowrap; gap: 8px; border-radius: 999px; padding: 4px 6px 4px 13px;
+      }
+      .auto-bar[data-auto="ready"] .auto-dot { width: 9px; height: 9px; }
+      .auto-bar[data-auto="ready"] .auto-text { flex: 1 1 auto; }
+      .auto-bar[data-auto="ready"] .auto-title {
+        font-size: 0.95rem; text-transform: none; letter-spacing: 0.01em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .auto-bar[data-auto="ready"] .auto-sub,
+      .auto-bar[data-auto="ready"] .auto-btn { display: none; }
+      .auto-close {
+        display: none; flex: none; width: 34px; height: 34px; border-radius: 50%;
+        border: 1px solid rgba(94, 234, 160, 0.45); background: rgba(10, 40, 30, 0.7);
+        color: var(--ok); place-items: center; padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .auto-bar[data-auto="ready"] .auto-close { display: grid; }
+      .auto-close:active { transform: scale(0.94); }
       @media (max-width: 430px) {
         .auto-btn { max-width: none; }
       }
@@ -774,6 +796,10 @@
         <a class="auto-btn" id="autoActionBtn"
            href="intent://#Intent;action=android.settings.WIRELESS_DEBUGGING_SETTINGS;S.browser_fallback_url=http%3A%2F%2Flocalhost%3A8080%2Fjarvis.html%3Fdepuracao%3D2;end"
            aria-label="Abrir a tela da depuração sem fio: ligue o interruptor e volte, que eu conecto sozinho">Depuração</a>
+        <button class="auto-close" id="autoCloseBtn" type="button"
+                aria-label="Esconder o aviso Tudo ligado" title="Esconder">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
       </div>
 
       <div class="update-bar" id="updateBar" role="status" aria-live="polite" hidden>
@@ -1068,6 +1094,7 @@
         var FACTS_STORAGE = "jarvis_memoria_fatos";
         var REMINDERS_STORAGE = "jarvis_lembretes";
         var FILE_CLEANUP_STORAGE = "jarvis_limpeza_arquivos"; // lista aguardando "pode apagar"
+        var AUTO_DISMISSED_STORAGE = "jarvis_tudo_ligado_escondido"; // ele escondeu o "Tudo ligado"
 
         /* ================= elementos ================= */
         var chatEl = document.getElementById("chat");
@@ -1194,7 +1221,7 @@
         // ele fala só "o nome é maxnote"): completa sem repetir o verbo.
         var pendingAppAction = null; // {action:"uninstall"|"open", name, at, cardShown}
         var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+
-        var PAGE_VERSION = "2026.12.30.1"; // versão desta página (meta jarvis-version)
+        var PAGE_VERSION = "2026.12.30.2"; // versão desta página (meta jarvis-version)
         var bridgeAutoUpdate = false; // ponte busca versão nova no GitHub sozinha
         var diskPageVersion = "";     // versão do jarvis.html no aparelho (/api/ping)
         var diskPageHash = "";        // hash do jarvis.html no aparelho
@@ -1208,6 +1235,7 @@
         var adbAddress = "";         // IP:porta atual da depuração, quando conectada
         var adbKnown = false;        // já sabemos o estado da depuração (p/ avisar a virada)
         var debugWaitingUntil = 0;   // ele tocou em Depuração: esperando ele voltar
+        var autoReadyDismissed = loadJSON(AUTO_DISMISSED_STORAGE, false) === true; // X no "Tudo ligado": some até o estado mudar
         var pendingAdbUninstall = null; // desinstalar esperando a depuração conectar
         var pendingAgentAt = 0;      // ele disse "manda pros agentes" sem o pedido
         // Lista de prints/arquivos já pedida aos agentes, aguardando ele
@@ -5188,7 +5216,7 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
           if (state === "on" && bridgeVersion >= 6 && adbConnected) {
             autoBar.setAttribute("data-auto", "ready");
             autoTitle.textContent = "Tudo ligado ✓";
-            autoSub.innerHTML = "<strong>Ponte e depuração conectadas.</strong> Pode pedir: “desinstala o WiFiman” — sem código no Termux.";
+            autoSub.textContent = "";
             autoBtn.textContent = "Depuração";
             autoBtn.dataset.mode = "debug";
           } else if (state === "on" && bridgeVersion >= 6) {
@@ -5218,6 +5246,15 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             autoBtn.textContent = "Depuração";
             autoBtn.dataset.mode = "debug";
           }
+          var autoStateNow = autoBar.getAttribute("data-auto");
+          if ((autoStateNow === "waiting" || autoStateNow === "off") && autoReadyDismissed) {
+            // O estado mudou (desconectou): da próxima vez que ligar tudo,
+            // a faixinha volta a aparecer.
+            autoReadyDismissed = false;
+            saveJSON(AUTO_DISMISSED_STORAGE, false);
+          }
+          autoBar.hidden = autoReadyDismissed &&
+            (autoStateNow === "ready" || autoStateNow === "checking");
           if (autoBtn.dataset.mode === "setup") {
             autoBtn.setAttribute("href", "#bridgeSetup");
             autoBtn.setAttribute("aria-label",
@@ -7335,6 +7372,45 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
               markDebugWaiting();
             }
           });
+          // Faixinha "Tudo ligado": X ou arrastar pro lado esconde.
+          var autoBarEl = document.getElementById("autoBar");
+          function dismissAutoBar() {
+            autoReadyDismissed = true;
+            saveJSON(AUTO_DISMISSED_STORAGE, true);
+            if (autoBarEl) {
+              autoBarEl.style.transform = "";
+              autoBarEl.style.opacity = "";
+              autoBarEl.hidden = true;
+            }
+          }
+          var autoCloseBtn = document.getElementById("autoCloseBtn");
+          if (autoCloseBtn) autoCloseBtn.addEventListener("click", dismissAutoBar);
+          if (autoBarEl) {
+            var swipeX = null, swipeY = null, swipeDx = 0;
+            autoBarEl.addEventListener("pointerdown", function (event) {
+              if (autoBarEl.getAttribute("data-auto") !== "ready") return;
+              swipeX = event.clientX; swipeY = event.clientY; swipeDx = 0;
+            });
+            autoBarEl.addEventListener("pointermove", function (event) {
+              if (swipeX === null) return;
+              swipeDx = event.clientX - swipeX;
+              var dy = event.clientY - swipeY;
+              if (Math.abs(swipeDx) > 8 && Math.abs(swipeDx) > Math.abs(dy)) {
+                autoBarEl.style.transform = "translateX(" + swipeDx + "px)";
+                autoBarEl.style.opacity = String(Math.max(0.25, 1 - Math.abs(swipeDx) / 220));
+              }
+            });
+            function endSwipe() {
+              if (swipeX === null) return;
+              var dx = swipeDx;
+              swipeX = null; swipeY = null; swipeDx = 0;
+              if (Math.abs(dx) > 70) { dismissAutoBar(); return; }
+              autoBarEl.style.transform = "";
+              autoBarEl.style.opacity = "";
+            }
+            autoBarEl.addEventListener("pointerup", endSwipe);
+            autoBarEl.addEventListener("pointercancel", endSwipe);
+          }
           ["debugQuickBtn", "debugSuggestBtn", "debugSettingsBtn"].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) el.addEventListener("click", function () {
