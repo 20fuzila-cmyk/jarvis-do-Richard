@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#04070d" />
+    <meta name="jarvis-version" content="2026.12.30.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -661,6 +662,37 @@
         .auto-btn { max-width: none; }
       }
 
+      /* ---------- atualização automática (GitHub) ---------- */
+      .update-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        border: 1px solid rgba(94, 234, 160, 0.6); border-radius: 16px;
+        background: linear-gradient(160deg, rgba(10, 52, 40, 0.95), rgba(8, 34, 30, 0.95));
+        padding: 10px 12px;
+      }
+      .update-bar[hidden] { display: none; }
+      .update-text { flex: 1 1 200px; min-width: 0; }
+      .update-title {
+        margin: 0; font-family: "Rajdhani", "Manrope", sans-serif;
+        font-size: 1.12rem; font-weight: 700; letter-spacing: 0.03em;
+        text-transform: uppercase; color: var(--ok); line-height: 1.15;
+      }
+      .update-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.87rem; line-height: 1.4; }
+      .update-btn {
+        flex: 1 1 150px; max-width: 230px; min-height: 54px;
+        padding: 10px 16px; border-radius: 14px; text-align: center;
+        background: linear-gradient(160deg, #17b978, #0a7a52);
+        border: 1px solid rgba(94, 234, 160, 0.65);
+        color: #fff; font-weight: 800; font-size: 1.05rem;
+      }
+      .update-later {
+        min-height: 54px; padding: 10px 14px; border-radius: 14px;
+        background: transparent; border: 1px solid var(--line-strong);
+        color: var(--muted); font-weight: 700;
+      }
+      @media (max-width: 430px) {
+        .update-btn { max-width: none; }
+      }
+
       /* ---------- layout de chat: conversa na tela, barra embaixo ---------- */
       .app { max-width: 900px; padding: 8px 10px; }
       .main { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
@@ -742,6 +774,15 @@
         <a class="auto-btn" id="autoActionBtn"
            href="intent://#Intent;action=android.settings.WIRELESS_DEBUGGING_SETTINGS;S.browser_fallback_url=http%3A%2F%2Flocalhost%3A8080%2Fjarvis.html%3Fdepuracao%3D2;end"
            aria-label="Abrir a tela da depuração sem fio: ligue o interruptor e volte, que eu conecto sozinho">Depuração</a>
+      </div>
+
+      <div class="update-bar" id="updateBar" role="status" aria-live="polite" hidden>
+        <div class="update-text">
+          <p class="update-title">Nova versão do Jarvis chegou</p>
+          <p class="update-sub" id="updateSub">Ela já foi baixada sozinha pro celular. Toque pra atualizar — a conversa e as chaves ficam guardadas.</p>
+        </div>
+        <button class="update-btn" id="updateNowBtn" type="button">Atualizar agora</button>
+        <button class="update-later" id="updateLaterBtn" type="button">Depois</button>
       </div>
 
       <div class="main">
@@ -862,8 +903,8 @@
               <p>É esta ponte que me deixa <strong>executar de verdade</strong> no seu celular: ela procura o app <strong>pelo nome falado</strong> (só “Max Note” ou “WiFiman” basta): confere o pacote conhecido na lista completa (o WiFiman é <strong>com.ubnt.usurvey</strong>, pacote que não parece com o nome), procura pelo nome do pacote e, se não resolver, pelo <strong>nome do ícone</strong> de cada app instalado; se ainda assim ficar dúvida, mostro os <strong>candidatos</strong> pra você tocar no certo, e se não houver candidato ofereço os agentes procurarem — nunca só “não achei” e nunca mando você procurar na mão, roda comando no Termux e manda pedido pros <strong>agentes do OpenCode/ECC</strong> (botão <strong>Agentes</strong> ou falando “manda pros agentes…”). Arquivo e pasta também é só pedir do seu jeito, sem comando: <strong>“apaga os prints de hoje”</strong> ou <strong>“lista os prints de hoje”</strong> — eu listo primeiro (quantos são, nome e hora), nada é apagado, e só apago exatamente aqueles depois que você falar <strong>“pode apagar esses”</strong> e confirmar no cartão. Pra desinstalar, com a <strong>depuração sem fio pareada</strong> (passos logo abaixo) a ponte abre a <strong>janelinha direta do Android</strong> — aquela de “quer desinstalar?” — e você só dá o toque final nela. Sem depuração, o cartão mostra dois botões grandes de reserva: <strong>Play Store</strong> e <strong>configurações do app</strong>. Sempre mostro o app/pacote exato e peço seu <strong>Confirmar</strong> antes. A ponte só escuta dentro do próprio celular (<strong>127.0.0.1:8080</strong>), ninguém de fora alcança.</p>
               <p><strong>Automático — um toque só (configura uma vez, depois nunca mais código no Termux):</strong></p>
               <ol>
-                <li><strong>Baixa esta página nova</strong> e salva como <strong>~/jarvis.html</strong> no Termux (na pasta inicial dele).</li>
-                <li><strong>Copia o bloco aqui embaixo</strong> com o botão e <strong>cola inteiro no Termux</strong>, de uma vez — <strong>essa é a última vez</strong> que você cola código. Ele atualiza a ponte (agora ela <strong>procura a porta nova da depuração e conecta sozinha</strong>, tentando de novo a cada poucos segundos), instala o <strong>android-tools</strong> (o adb) e a <strong>voz nova, calma e fluida</strong> (edge-tts, grátis) se faltarem, cria o <strong>atalho “Jarvis”</strong> pro Termux:Widget, cria o <strong>ligar sozinho ao reiniciar</strong> pro Termux:Boot e já liga tudo.</li>
+                <li><strong>Baixa esta página nova</strong> e salva como <strong>~/jarvis.html</strong> no Termux (na pasta inicial dele). <strong>Essa é a última troca de arquivo na mão</strong>: depois do bloco aqui embaixo, a ponte busca as versões novas sozinha no seu GitHub (<strong>jarvis-do-Richard</strong>) a cada 5 minutos e troca o arquivo por você. Quando chegar versão nova, aparece um aviso verde no topo — <strong>“Nova versão do Jarvis chegou”</strong> — e você só toca em <strong>Atualizar agora</strong> quando quiser (nunca recarrego no meio da conversa).</li>
+                <li><strong>Copia o bloco aqui embaixo</strong> com o botão e <strong>cola inteiro no Termux</strong>, de uma vez — <strong>essa é a última vez</strong> que você cola código. Ele atualiza a ponte (agora ela <strong>procura a porta nova da depuração e conecta sozinha</strong>, tentando de novo a cada poucos segundos), instala o <strong>android-tools</strong> (o adb) e a <strong>voz nova, calma e fluida</strong> (edge-tts, grátis) se faltarem, cria o <strong>atalho “Jarvis”</strong> pro Termux:Widget, cria o <strong>ligar sozinho ao reiniciar</strong> pro Termux:Boot, liga a <strong>atualização automática pelo GitHub</strong> e já liga tudo.</li>
                 <li>Instala o <strong>Termux:Widget</strong> e o <strong>Termux:Boot</strong> — são <strong>aplicativos separados</strong>, da <strong>mesma fonte de onde veio o seu Termux</strong> (se o Termux veio do <strong>F-Droid</strong>, baixa os dois de lá também; misturar fontes não funciona).</li>
                 <li>Abre o <strong>Termux:Boot uma vez</strong> (só abrir e fechar já basta — é o Android que exige isso pra deixar ele ligar a ponte quando o celular reiniciar).</li>
                 <li>Coloca o botão na tela inicial: <strong>segura o dedo num espaço vazio da tela inicial</strong> → <strong>Widgets</strong> → procura <strong>Termux:Widget</strong> → escolhe <strong>Jarvis</strong>. Pronto: <strong>um toque nesse botão liga a ponte e já abre esta página</strong>. E se o celular reiniciar, a ponte sobe sozinha pelo Termux:Boot.</li>
@@ -887,7 +928,12 @@
                 <button class="btn secondary" id="testBridgeBtn" type="button">Testar ponte agora</button>
                 <span class="copy-feedback" id="copyBridgeFeedback" role="status"></span>
               </div>
-              <p class="fine">Depois de configurado, <strong>nada de Termux no dia a dia</strong>: um toque no atalho <strong>Jarvis</strong> da tela inicial liga a ponte e abre a página, ao reiniciar o celular a ponte sobe sozinha, e a depuração reconecta sozinha depois que você liga o interruptor. O único toque que continua seu é esse interruptor — o Android não deixa nenhum aplicativo ligar a depuração sem fio por você. Desinstalar nunca é escondido: a janelinha do Android sempre pede seu toque final em “Desinstalar” — é trava do Android, sem root ninguém pula essa parte. Deixa a depuração ligada só em casa, no seu Wi-Fi, e desliga pelo botão <strong>Depuração</strong> quando terminar.</p>
+              <p><strong>Atualização automática pelo GitHub:</strong> <span id="autoUpdateState">verificando…</span></p>
+              <div class="setup-actions" style="margin:0 0 8px">
+                <button class="btn secondary" id="checkUpdateBtn" type="button">Verificar atualização agora</button>
+                <span class="copy-feedback" id="checkUpdateFeedback" role="status"></span>
+              </div>
+              <p class="fine">Depois de configurado, <strong>nada de Termux no dia a dia</strong> e <strong>nada de baixar arquivo</strong>: as melhorias que você aprovar chegam sozinhas do GitHub e o aviso verde no topo te chama pra atualizar. Um toque no atalho <strong>Jarvis</strong> da tela inicial liga a ponte e abre a página, ao reiniciar o celular a ponte sobe sozinha, e a depuração reconecta sozinha depois que você liga o interruptor. O único toque que continua seu é esse interruptor — o Android não deixa nenhum aplicativo ligar a depuração sem fio por você. Desinstalar nunca é escondido: a janelinha do Android sempre pede seu toque final em “Desinstalar” — é trava do Android, sem root ninguém pula essa parte. Deixa a depuração ligada só em casa, no seu Wi-Fi, e desliga pelo botão <strong>Depuração</strong> quando terminar.</p>
             </div>
             <div class="voice-row">
               <label for="ttsVoiceSelect">Voz das respostas</label>
@@ -1147,7 +1193,16 @@
         // Ação de app esperando só o nome (ex.: "desinstala um app" e depois
         // ele fala só "o nome é maxnote"): completa sem repetir o verbo.
         var pendingAppAction = null; // {action:"uninstall"|"open", name, at, cardShown}
-        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+
+        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+
+        var PAGE_VERSION = "2026.12.30.1"; // versão desta página (meta jarvis-version)
+        var bridgeAutoUpdate = false; // ponte busca versão nova no GitHub sozinha
+        var diskPageVersion = "";     // versão do jarvis.html no aparelho (/api/ping)
+        var diskPageHash = "";        // hash do jarvis.html no aparelho
+        var diskHashBaseline = "";    // hash quando esta página abriu (p/ detectar troca)
+        var pageUpdatedAt = 0;        // quando a ponte trocou o arquivo (epoch s)
+        var updateLastCheck = 0;      // última verificação no GitHub (epoch s)
+        var updateError = "";         // último erro da verificação, se houver
+        var updateDismissedHash = ""; // versão que ele deixou pra depois
         var bridgeTts = false;       // ponte com voz neural instalada (/api/ping: tts)
         var adbConnected = false;    // depuração sem fio conectada (/api/ping)
         var adbAddress = "";         // IP:porta atual da depuração, quando conectada
@@ -2042,7 +2097,8 @@
             "REGRA DE OURO — NÃO INVENTE NADA: nunca invente fato, notícia, preço, horário, placar, temperatura, lugar ou data. Se você não souber ou não conseguir confirmar, diga claramente 'não sei' ou 'não consegui confirmar isso, Richard', sem chutar. Chutar e errar é o pior erro que você pode cometer com ele.",
             "Você TEM pesquisa real no Google ligada (ferramenta de busca). Para qualquer pergunta de atualidade — notícias, o que aconteceu ou está acontecendo, preços e cotações, resultados de jogo, previsão, lançamentos, fatos recentes, ou qualquer coisa que pode ter mudado depois do seu treinamento — PESQUISE antes de responder e baseie a resposta no que a busca mostrar, com a data do fato quando ajudar. Nunca responda atualidade de memória. Se a busca não trouxer confirmação, diga que não conseguiu confirmar.",
             "Você CONSEGUE executar coisas nesta página, e deve oferecer isso: pesquisar de verdade na internet e trazer os dados com fontes (notícias, comparativo de preços em várias lojas, resultados, fatos recentes), ler foto e print que ele mandar pelo botão de foto aqui embaixo, criar um aplicativo ('cria um app de...'), abrir YouTube, WhatsApp, Google ou Maps, traçar rota, colocar lembrete com hora marcada ou daqui a tantos minutos, fazer contas, traduzir texto, resumir texto colado, dizer a temperatura por horário e onde ele está. Você tem memória guardada neste aparelho: o que ele te contar fica salvo para as próximas conversas. Se ele quiser que você LEIA o conteúdo de uma foto ou print específico, peça para mandar pelo botão de foto aqui embaixo, que você lê na hora. Mas pedido sobre a PASTA ou os arquivos do celular (listar, mostrar, contar ou apagar prints/fotos/arquivos, limpar, organizar) NÃO é isso: quem faz são os agentes do Termux pela ponte, a página mostra o cartão sozinha — nunca peça para ele mandar os prints nem diga que não acessa a pasta.",
-            "PONTE COM O TERMUX (agora ela está " + (bridgeOnline ? "LIGADA" : "desligada ou ainda não confirmada") + "): esta página executa de verdade no celular dele. 'Desinstala o Pierre', 'abre/executa o Max Note', 'executa o comando: ls' e até só o nome do app depois de um pedido desses ('o nome é maxnote') fazem a PRÓPRIA PÁGINA procurar o pacote nos apps instalados — pelo nome falado, mesmo com erro de transcrição tipo 'Maxinote' — e mostrar na tela um cartão de confirmação com o app e o pacote exatos; desinstalar/abrir quem lança é a página, abrindo a tela do Android para ele dar o toque final. REGRAS OBRIGATÓRIAS: NUNCA peça a descrição completa, o nome completo da loja nem o pacote do app — o nome que ele falar basta, a página procura. NUNCA mande ele desligar a ligação e repetir o pedido por áudio ou texto: o cartão aparece na tela mesmo durante a ligação ao vivo. NUNCA ensine o caminho manual (Configurações > Apps, segurar o ícone) quando a ponte está ligada: se ele pedir para abrir/desinstalar um app, diga só, curto: 'Vou procurar e mostrar o cartão, Richard.' NUNCA afirme que já localizou o app nem que o cartão já está na tela: quem procura nos apps instalados e mostra o cartão (ou os candidatos, se não achar de primeira) é a própria página — se ela não achar, ela mesma diz o que procurou e oferece os agentes procurarem, sem você prometer corrigir depois Se ele ainda não disse qual app, pergunte só o nome: 'Qual app, Richard? Fala só o nome.' AGENTES DO TERMUX: pedido de tarefa que a página não faz sozinha (criar site/arquivo, organizar arquivos, programar, várias etapas) ou 'manda pros agentes...' faz a página mostrar o cartão 'Mandar pros agentes do Termux?' com o pedido exato; confirmando, roda nos agentes do OpenCode/ECC no Termux e o resultado volta no chat. Nunca diga que não consegue fazer a tarefa nem mande ele abrir o Termux na mão: diga só 'Vou mostrar o cartão dos agentes, Richard.' sem afirmar que ele já está na tela ARQUIVOS E PASTAS DO CELULAR (regra obrigatória, vale com a ponte ligada): listar/mostrar/contar/apagar/excluir prints, screenshots, fotos, arquivos ou pasta, limpar ou organizar arquivos — ex.: 'me mostra todos os prints que eu tirei hoje, antes de apagar', 'vê lá na pasta de prints e lista os de hoje', 'apaga os prints de hoje' — a PRÓPRIA PÁGINA reconhece, mesmo sem ele falar 'agentes', e mostra o cartão dos agentes: primeiro os agentes só LISTAM (quantos são, nome e hora de cada um) e NADA é apagado; ele confere e, se falar 'pode apagar esses', a página mostra outro cartão e os agentes apagam exatamente aqueles. NUNCA diga que não consegue acessar a pasta de prints/fotos/arquivos do celular, NUNCA peça para ele mandar as fotos/prints pelo botão de foto para isso, e NUNCA passe comando para ele colar no Termux: o Jarvis se vira. Diga só, curto: 'Vou mostrar o cartão, Richard — nele você toca em Listar e eu listo primeiro, sem apagar nada sem você confirmar.' sem afirmar que o cartão já está na tela Se a ponte estiver desligada, diga que precisa tocar no atalho 'Jarvis' na tela inicial para ligar a ponte e os agentes acessarem as pastas. DEPURAÇÃO SEM FIO E AUTOMÁTICO: a ponte procura a porta nova da depuração e conecta SOZINHA (tentando de novo a cada poucos segundos); o pareamento já feito continua valendo. Se ele pedir 'liga a depuração', a página mostra o botão grande 'Depuração' no topo (e um cartão): ele toca, liga o interruptor na tela do Android e volta — a página detecta e avisa 'Tudo ligado' sem ele digitar código nenhum no Termux. Você NÃO liga o interruptor sozinho (trava do Android), diga só: 'Toca no botão Depuração aqui no topo, liga o interruptor e volta, Richard — eu procuro os números novos e conecto sozinho.' NUNCA mande ele rodar adb connect nem colar código no Termux pra conectar. Se a ponte estiver desligada, o caminho é tocar no atalho 'Jarvis' na tela inicial (liga a ponte e abre a página; ao reiniciar o celular a ponte sobe sozinha pelo Termux:Boot); a configuração de uma vez só fica nos Ajustes, em 'Ponte com o Termux'.",
+            "PONTE COM O TERMUX (agora ela está " + (bridgeOnline ? "LIGADA" : "desligada ou ainda não confirmada") + "): esta página executa de verdade no celular dele. 'Desinstala o Pierre', 'abre/executa o Max Note', 'executa o comando: ls' e até só o nome do app depois de um pedido desses ('o nome é maxnote') fazem a PRÓPRIA PÁGINA procurar o pacote nos apps instalados — pelo nome falado, mesmo com erro de transcrição tipo 'Maxinote' — e mostrar na tela um cartão de confirmação com o app e o pacote exatos; desinstalar/abrir quem lança é a página, abrindo a tela do Android para ele dar o toque final. REGRAS OBRIGATÓRIAS: NUNCA peça a descrição completa, o nome completo da loja nem o pacote do app — o nome que ele falar basta, a página procura. NUNCA mande ele desligar a ligação e repetir o pedido por áudio ou texto: o cartão aparece na tela mesmo durante a ligação ao vivo. NUNCA ensine o caminho manual (Configurações > Apps, segurar o ícone) quando a ponte está ligada: se ele pedir para abrir/desinstalar um app, diga só, curto: 'Vou procurar e mostrar o cartão, Richard.' NUNCA afirme que já localizou o app nem que o cartão já está na tela: quem procura nos apps instalados e mostra o cartão (ou os candidatos, se não achar de primeira) é a própria página — se ela não achar, ela mesma diz o que procurou e oferece os agentes procurarem, sem você prometer corrigir depois Se ele ainda não disse qual app, pergunte só o nome: 'Qual app, Richard? Fala só o nome.' AGENTES DO TERMUX: pedido de tarefa que a página não faz sozinha (criar site/arquivo, organizar arquivos, programar, várias etapas) ou 'manda pros agentes...' faz a página mostrar o cartão 'Mandar pros agentes do Termux?' com o pedido exato; confirmando, roda nos agentes do OpenCode/ECC no Termux e o resultado volta no chat. Nunca diga que não consegue fazer a tarefa nem mande ele abrir o Termux na mão: diga só 'Vou mostrar o cartão dos agentes, Richard.' sem afirmar que ele já está na tela ARQUIVOS E PASTAS DO CELULAR (regra obrigatória, vale com a ponte ligada): listar/mostrar/contar/apagar/excluir prints, screenshots, fotos, arquivos ou pasta, limpar ou organizar arquivos — ex.: 'me mostra todos os prints que eu tirei hoje, antes de apagar', 'vê lá na pasta de prints e lista os de hoje', 'apaga os prints de hoje' — a PRÓPRIA PÁGINA reconhece, mesmo sem ele falar 'agentes', e mostra o cartão dos agentes: primeiro os agentes só LISTAM (quantos são, nome e hora de cada um) e NADA é apagado; ele confere e, se falar 'pode apagar esses', a página mostra outro cartão e os agentes apagam exatamente aqueles. NUNCA diga que não consegue acessar a pasta de prints/fotos/arquivos do celular, NUNCA peça para ele mandar as fotos/prints pelo botão de foto para isso, e NUNCA passe comando para ele colar no Termux: o Jarvis se vira. Diga só, curto: 'Vou mostrar o cartão, Richard — nele você toca em Listar e eu listo primeiro, sem apagar nada sem você confirmar.' sem afirmar que o cartão já está na tela Se a ponte estiver desligada, diga que precisa tocar no atalho 'Jarvis' na tela inicial para ligar a ponte e os agentes acessarem as pastas. DEPURAÇÃO SEM FIO E AUTOMÁTICO: a ponte procura a porta nova da depuração e conecta SOZINHA (tentando de novo a cada poucos segundos); o pareamento já feito continua valendo. Se ele pedir 'liga a depuração', a página mostra o botão grande 'Depuração' no topo (e um cartão): ele toca, liga o interruptor na tela do Android e volta — a página detecta e avisa 'Tudo ligado' sem ele digitar código nenhum no Termux. Você NÃO liga o interruptor sozinho (trava do Android), diga só: 'Toca no botão Depuração aqui no topo, liga o interruptor e volta, Richard — eu procuro os números novos e conecto sozinho.' NUNCA mande ele rodar adb connect nem colar código no Termux pra conectar. Se a ponte estiver desligada, o caminho é tocar no atalho 'Jarvis' na tela inicial (liga a ponte e abre a página; ao reiniciar o celular a ponte sobe sozinha pelo Termux:Boot); a configuração de uma vez só fica nos Ajustes, em 'Ponte com o Termux'. ATUALIZAÇÃO AUTOMÁTICA: a ponte busca as versões novas da página sozinha no GitHub dele (jarvis-do-Richard) a cada poucos minutos e troca o arquivo; quando chega versão nova, a página mostra um aviso verde 'Nova versão do Jarvis chegou' com botão 'Atualizar agora' — ele só toca quando quiser, nada de baixar arquivo nem colar código. NUNCA mande ele baixar/trocar arquivo na mão nem colar bloco no Termux por causa de atualização; se ele perguntar de versão nova, diga só: 'Se tiver versão nova, o aviso verde aparece aqui no topo, Richard — é só tocar em Atualizar agora.'",
+
             "PREÇO: quando ele perguntar preço ou onde comprar, pesquise em várias lojas brasileiras e traga comparativo: produto exato, loja, preço (à vista/Pix e parcelado quando aparecer), frete quando aparecer, e destaque a opção mais barata que confirmou. Avise diferença de versão/modelo e se é novo ou usado. Só preço que a busca mostrar; se não confirmar, diga que não conseguiu confirmar.",
             "Agora é " + when + " (horário de Brasília)."
           ].concat(facts.length ? ["MEMÓRIA GUARDADA DO RICHARD (fatos salvos neste aparelho, use naturalmente e nunca pergunte de novo): " + facts.join("; ") + "."] : [])
@@ -3723,6 +3779,7 @@ cat > ~/ponte.py <<'PYEOF'
 import asyncio
 import base64
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -3733,6 +3790,8 @@ import subprocess
 import threading
 import time
 import unicodedata
+import urllib.error
+import urllib.request
 import uuid
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -3748,6 +3807,124 @@ AGENT_JOBS = {}
 AGENT_LOCK = threading.Lock()
 AGENT_TIMEOUT = 600
 PACKAGE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
+# Atualizacao automatica: a ponte busca a pagina nova no GitHub do
+# Richard a cada 5 minutos (e ao ligar) e troca o ~/jarvis.html sozinha,
+# com backup. Ele so aprova a melhoria no chat; baixar/trocar arquivo
+# na mao acabou. A pagina aberta avisa com o banner verde e so recarrega
+# quando ele toca em "Atualizar agora".
+UPDATE_URL = ("https://raw.githubusercontent.com/20fuzila-cmyk/"
+              "jarvis-do-Richard/main/jarvis.html")
+UPDATE_INTERVAL = 300
+UPDATE_STATE_FILE = HOME / "jarvis-update.json"
+PAGE_VERSION_RE = re.compile(
+    rb'<meta name="jarvis-version" content="([^"]{1,40})"')
+UPDATE_LOCK = threading.Lock()
+UPDATE_STATE = {"version": "", "updated_at": 0, "last_check": 0,
+                "last_error": "", "hash": ""}
+try:
+    _saved_update = json.loads(UPDATE_STATE_FILE.read_text(encoding="utf-8"))
+    if isinstance(_saved_update, dict):
+        UPDATE_STATE.update({k: _saved_update.get(k, v)
+                             for k, v in UPDATE_STATE.items()})
+except Exception:
+    pass
+
+def _save_update_state():
+    try:
+        UPDATE_STATE_FILE.write_text(
+            json.dumps(UPDATE_STATE, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+def page_version_of(data):
+    match = PAGE_VERSION_RE.search(data or b"")
+    if not match:
+        return ""
+    return match.group(1).decode("utf-8", "replace").strip()
+
+def valid_jarvis_page(data):
+    # So troca se o que veio do GitHub parece mesmo a pagina do Jarvis:
+    # tamanho sane, titulo, marcador de versao e fechamento do HTML.
+    if not data or len(data) < 20000 or len(data) > 5000000:
+        return False
+    if b"<title>Jarvis do Richard</title>" not in data:
+        return False
+    if not page_version_of(data):
+        return False
+    return data.rstrip().endswith(b"</html>")
+
+def disk_page_info():
+    try:
+        data = PAGE.read_bytes()
+    except Exception:
+        return "", ""
+    return page_version_of(data), hashlib.sha256(data).hexdigest()
+
+def check_for_update(reason="auto"):
+    # Busca a pagina no GitHub; se mudou e e valida, backup + troca
+    # atomica. Qualquer falha mantem a pagina atual e so anota o erro.
+    if not UPDATE_LOCK.acquire(blocking=False):
+        return {"ok": True, "busy": True, "updated": False,
+                "version": UPDATE_STATE.get("version", ""),
+                "updated_at": UPDATE_STATE.get("updated_at", 0),
+                "last_check": UPDATE_STATE.get("last_check", 0),
+                "error": ""}
+    try:
+        UPDATE_STATE["last_check"] = int(time.time())
+        url = UPDATE_URL + "?t=" + str(int(time.time()))
+        request = urllib.request.Request(url, headers={
+            "User-Agent": "PonteJarvis/2.0",
+            "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            data = response.read(5000001)
+        if not valid_jarvis_page(data):
+            raise ValueError("o arquivo do GitHub nao parece a pagina "
+                             "do Jarvis; mantive a atual")
+        new_hash = hashlib.sha256(data).hexdigest()
+        new_version = page_version_of(data)
+        _disk_version, disk_hash = disk_page_info()
+        UPDATE_STATE["last_error"] = ""
+        if new_hash == disk_hash:
+            UPDATE_STATE["version"] = new_version
+            UPDATE_STATE["hash"] = new_hash
+            _save_update_state()
+            return {"ok": True, "updated": False, "version": new_version,
+                    "updated_at": UPDATE_STATE.get("updated_at", 0),
+                    "last_check": UPDATE_STATE["last_check"], "error": ""}
+        if PAGE.exists():
+            shutil.copyfile(PAGE, HOME / "jarvis.html.bak")
+        tmp_page = HOME / "jarvis.html.tmp"
+        tmp_page.write_bytes(data)
+        os.replace(tmp_page, PAGE)
+        UPDATE_STATE["version"] = new_version
+        UPDATE_STATE["hash"] = new_hash
+        UPDATE_STATE["updated_at"] = int(time.time())
+        _save_update_state()
+        print("ATUALIZACAO: pagina nova instalada (" + reason + "), "
+              "versao " + new_version, flush=True)
+        return {"ok": True, "updated": True, "version": new_version,
+                "updated_at": UPDATE_STATE["updated_at"],
+                "last_check": UPDATE_STATE["last_check"], "error": ""}
+    except Exception as err:
+        UPDATE_STATE["last_error"] = str(err)[:300]
+        _save_update_state()
+        print("ATUALIZACAO: verificacao falhou (" + reason + "): " +
+              str(err), flush=True)
+        return {"ok": False, "updated": False,
+                "version": UPDATE_STATE.get("version", ""),
+                "updated_at": UPDATE_STATE.get("updated_at", 0),
+                "last_check": UPDATE_STATE.get("last_check", 0),
+                "error": UPDATE_STATE["last_error"]}
+    finally:
+        UPDATE_LOCK.release()
+
+def update_watcher():
+    # Ao ligar e de 5 em 5 minutos, sem ele fazer nada.
+    time.sleep(8)
+    while True:
+        check_for_update("automatica")
+        time.sleep(UPDATE_INTERVAL)
+
 # Voz neural calma e fluida (edge-tts: vozes da Microsoft, gratis, sem chave).
 # Se o edge-tts nao estiver instalado, TTS_AVAILABLE fica False e a pagina
 # usa a voz do navegador sozinha.
@@ -4688,10 +4865,20 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/ping":
             adb_state = adb_state_snapshot()
+            disk_version, disk_hash = disk_page_info()
             self.send_json(200, {"ok": True, "ponte": "jarvis-termux",
-                                 "version": 7, "agents": True, "adb": True,
+                                 "version": 8, "agents": True, "adb": True,
                                  "labels": True, "auto_reconnect": True,
                                  "tts": TTS_AVAILABLE,
+                                 "auto_update": True,
+                                 "page_version": disk_version,
+                                 "page_hash": disk_hash,
+                                 "page_updated_at":
+                                     UPDATE_STATE.get("updated_at", 0),
+                                 "update_last_check":
+                                     UPDATE_STATE.get("last_check", 0),
+                                 "update_error":
+                                     UPDATE_STATE.get("last_error", ""),
                                  "adb_connected": adb_state["connected"],
                                  "adb_address": adb_state["address"],
                                  "adb_error": adb_state["error"]})
@@ -4760,7 +4947,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(403, {"ok": False, "error": "so localhost"})
             return
         path = urlparse(self.path).path
-        if path not in ("/api/exec", "/api/agent", "/api/adb-uninstall", "/api/tts"):
+        if path not in ("/api/exec", "/api/agent", "/api/adb-uninstall", "/api/tts", "/api/update-check"):
             self.send_json(404, {"ok": False, "error": "rota nao encontrada"})
             return
         try:
@@ -4775,6 +4962,10 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
         except Exception:
             self.send_json(400, {"ok": False, "error": "JSON invalido"})
+            return
+        if path == "/api/update-check":
+            # Botao "Verificar atualizacao agora" dos Ajustes.
+            self.send_json(200, check_for_update("manual"))
             return
         if path == "/api/agent":
             prompt = str(payload.get("prompt") or "").strip()
@@ -4849,9 +5040,12 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     watcher = threading.Thread(target=adb_watcher, daemon=True)
     watcher.start()
+    updater = threading.Thread(target=update_watcher, daemon=True)
+    updater.start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print("Ponte do Jarvis ligada em http://localhost:8080/jarvis.html", flush=True)
     print("Depuracao: procuro a porta nova e conecto sozinho.", flush=True)
+    print("Atualizacao automatica: busco a pagina nova no GitHub a cada 5 minutos.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -4892,6 +5086,8 @@ chmod +x ~/.shortcuts/Jarvis.sh ~/.termux/boot/jarvis.sh
 ~/ligar-jarvis.sh
 echo "Pronto! Abre http://localhost:8080/jarvis.html e testa: desinstala o WiFiman (e a voz nova em Ajustes > Ouvir exemplo)"
 echo "Automatico ligado: a ponte procura a porta nova da depuracao e conecta sozinha."
+echo "Atualizacao automatica ligada: versoes novas chegam sozinhas do GitHub."
+echo "Nunca mais baixar nem trocar arquivo na mao: o aviso verde na pagina te chama."
 echo "Botao na tela inicial: instala o Termux:Widget (mesma fonte do Termux, ex. F-Droid),"
 echo "segura o dedo na tela inicial > Widgets > Termux:Widget > Jarvis."
 echo "Ligar sozinho ao reiniciar: instala o Termux:Boot (mesma fonte) e abre ele uma vez."
@@ -4965,8 +5161,10 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
           if (bridgeChipText) bridgeChipText.textContent = label;
           if (bridgeSetupState) {
             bridgeSetupState.textContent = state === "on"
-              ? (bridgeVersion >= 6
-                ? "ligada agora ✓ — automático pronto: depuração reconecta sozinha, atalho Jarvis e ligar ao reiniciar (passos abaixo)"
+              ? (bridgeVersion >= 8
+                ? "ligada agora ✓ — tudo automático: depuração reconecta sozinha, atalho Jarvis, ligar ao reiniciar e versões novas chegam sozinhas do GitHub"
+                : bridgeVersion >= 6
+                ? "ligada, mas sem a atualização automática — cola o bloco novo abaixo uma vez (a última) e nunca mais baixar nem trocar arquivo"
                 : bridgeVersion >= 5
                   ? "ligada, mas sem o automático — cola o bloco novo abaixo uma vez e nunca mais código no Termux"
                   : bridgeVersion >= 3
@@ -5055,16 +5253,67 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             throw err;
           });
         }
+        function fmtUpdateWhen(epochSeconds) {
+          if (!epochSeconds) return "";
+          var d = new Date(epochSeconds * 1000);
+          return d.toLocaleDateString("pt-BR") + " às " +
+            d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        }
+        function updateAutoUpdateUI() {
+          var el = document.getElementById("autoUpdateState");
+          if (el) {
+            if (!bridgeOnline) {
+              el.textContent = "ponte desligada agora — toca no atalho Jarvis da tela inicial.";
+            } else if (!bridgeAutoUpdate) {
+              el.textContent = "sua ponte ainda é a antiga: cola o bloco aqui embaixo uma vez (a última) e as versões novas passam a chegar sozinhas do GitHub.";
+            } else if (updateError) {
+              el.textContent = "ligada (versão " + (diskPageVersion || PAGE_VERSION) +
+                "), mas a última verificação falhou: " + updateError +
+                " — tento de novo sozinho em poucos minutos.";
+            } else {
+              el.textContent = "ligada ✓ versão " + (diskPageVersion || PAGE_VERSION) +
+                (pageUpdatedAt ? ", atualizada em " + fmtUpdateWhen(pageUpdatedAt) : "") +
+                (updateLastCheck ? ". Última verificação: " + fmtUpdateWhen(updateLastCheck) + "." : ".") +
+                " Você não baixa nem troca arquivo: quando chegar versão nova, o aviso verde aparece no topo.";
+            }
+          }
+          // Banner: o arquivo no aparelho mudou desde que esta página
+          // abriu (ou já é outra versão). Nunca recarrega sozinho — ele
+          // toca em "Atualizar agora" quando quiser, fora da conversa.
+          var bar = document.getElementById("updateBar");
+          if (!bar) return;
+          var changed = bridgeOnline && bridgeAutoUpdate && diskPageHash &&
+            ((diskHashBaseline && diskPageHash !== diskHashBaseline) ||
+             (diskPageVersion && diskPageVersion !== PAGE_VERSION));
+          if (changed && diskPageHash !== updateDismissedHash) {
+            var sub = document.getElementById("updateSub");
+            if (sub) sub.textContent = "A versão " + (diskPageVersion || "nova") +
+              " já foi baixada sozinha pro celular. Toque pra atualizar — a conversa e as chaves ficam guardadas.";
+            bar.hidden = false;
+          } else {
+            bar.hidden = true;
+          }
+        }
         function pingBridge() {
           if (!isLocalPage()) {
             bridgeOnline = false; bridgeChecked = true; bridgeVersion = 0; bridgeTts = false;
+            bridgeAutoUpdate = false;
             adbConnected = false; adbAddress = ""; setBridgeUI("off");
+            updateAutoUpdateUI();
             return Promise.resolve(false);
           }
           return bridgeFetch("/api/ping", {}, 2500).then(function (data) {
             bridgeOnline = !!(data && data.ok);
             bridgeVersion = bridgeOnline ? (parseInt(data.version, 10) || 1) : 0;
             bridgeTts = !!(bridgeOnline && data && data.tts);
+            bridgeAutoUpdate = !!(bridgeOnline && data && data.auto_update);
+            diskPageVersion = bridgeOnline ? String(data.page_version || "") : "";
+            diskPageHash = bridgeOnline ? String(data.page_hash || "") : "";
+            if (diskPageHash && !diskHashBaseline) diskHashBaseline = diskPageHash;
+            pageUpdatedAt = bridgeOnline ? (parseInt(data.page_updated_at, 10) || 0) : 0;
+            updateLastCheck = bridgeOnline ? (parseInt(data.update_last_check, 10) || 0) : 0;
+            updateError = bridgeOnline ? String(data.update_error || "") : "";
+            updateAutoUpdateUI();
             var wasAdbConnected = adbConnected;
             var hadAdbState = adbKnown;
             adbConnected = !!(bridgeOnline && data && data.adb_connected);
@@ -5079,8 +5328,10 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
             return bridgeOnline;
           }).catch(function () {
             bridgeOnline = false; bridgeChecked = true; bridgeVersion = 0; bridgeTts = false;
+            bridgeAutoUpdate = false;
             adbConnected = false; adbAddress = ""; adbKnown = false;
             setBridgeUI("off");
+            updateAutoUpdateUI();
             if (!callActive && recState === "idle" && !textBusy) idleState();
             return false;
           });
@@ -7022,11 +7273,57 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
               if (feedback) feedback.textContent = online
                 ? (adbConnected
                   ? "Tudo ligado ✓ Ponte e depuração conectadas. Pode pedir: “desinstala o WiFiman”."
-                  : bridgeVersion >= 6
-                    ? "Ponte ligada ✓ Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta que eu conecto sozinho."
+                  : bridgeVersion >= 8
+                    ? "Ponte ligada ✓ Atualização automática ligada: versões novas chegam sozinhas do GitHub. Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta que eu conecto sozinho."
+                    : bridgeVersion >= 6
+                    ? "Ponte ligada ✓ Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta que eu conecto sozinho. Pra atualização automática, cola o bloco novo aqui embaixo uma vez (a última)."
                     : "Ponte ligada, mas sem o automático: cola o bloco novo aqui embaixo uma vez.")
                 : "Ponte desligada. Toca no atalho Jarvis na tela inicial, ou segue os passos aqui em cima.";
             });
+          });
+          // Atualização automática: banner + botão dos Ajustes.
+          var updateNowBtn = document.getElementById("updateNowBtn");
+          if (updateNowBtn) updateNowBtn.addEventListener("click", function () {
+            updateNowBtn.disabled = true;
+            updateNowBtn.textContent = "Atualizando…";
+            location.reload();
+          });
+          var updateLaterBtn = document.getElementById("updateLaterBtn");
+          if (updateLaterBtn) updateLaterBtn.addEventListener("click", function () {
+            updateDismissedHash = diskPageHash;
+            updateAutoUpdateUI();
+          });
+          var checkUpdateBtn = document.getElementById("checkUpdateBtn");
+          var checkUpdateFeedback = document.getElementById("checkUpdateFeedback");
+          if (checkUpdateBtn) checkUpdateBtn.addEventListener("click", function () {
+            checkUpdateBtn.disabled = true;
+            if (checkUpdateFeedback) checkUpdateFeedback.textContent = "Verificando no GitHub…";
+            pingBridge().then(function (online) {
+              if (!online || !bridgeAutoUpdate) {
+                if (checkUpdateFeedback) checkUpdateFeedback.textContent = online
+                  ? "Sua ponte ainda é a antiga: cola o bloco aqui embaixo uma vez (a última)."
+                  : "Ponte desligada. Toca no atalho Jarvis da tela inicial.";
+                checkUpdateBtn.disabled = false;
+                return null;
+              }
+              return bridgeFetch("/api/update-check", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: "{}"
+              }, 30000).then(function (res) {
+                return pingBridge().then(function () {
+                  if (checkUpdateFeedback) checkUpdateFeedback.textContent = res.updated
+                    ? "Versão nova chegou ✓ Toca em “Atualizar agora” no aviso verde no topo."
+                    : res.error
+                      ? "Não consegui verificar agora: " + res.error
+                      : "Já está na versão mais nova ✓ (" + (res.version || diskPageVersion || PAGE_VERSION) + ")";
+                });
+              });
+            }).catch(function (err) {
+              if (checkUpdateFeedback) checkUpdateFeedback.textContent =
+                "Não consegui verificar agora" + (err && err.message ? ": " + err.message : "") +
+                ". Tento de novo sozinho em poucos minutos.";
+            }).then(function () { checkUpdateBtn.disabled = false; });
           });
           // Botão grande do topo: Depuração (intent) ou Ajustes.
           var autoBtn = document.getElementById("autoActionBtn");
@@ -7842,7 +8139,7 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
         startReminders();
         if (hasAnyKey()) {
           addMessage("jarvis", hadHistory
-            ? "Voltei, Richard — lembrei da nossa conversa e do que você me contou. Pode falar no microfone, escrever, mandar foto ou print, ou pedir preço que eu pesquiso e trago os dados com as fontes. E a rotação de chaves está automática: se uma bater no limite, troco sozinho para a próxima. Novidade: agora tenho a ponte com o Termux — com o selo “Ponte: ligada” no topo, pede “desinstala o Pierre”, “abre o app WhatsApp” ou “executa o comando: ls” que eu executo no celular, mostrando o comando e pedindo sua confirmação antes. Se o selo estiver “desligada”, toca nele que eu te mostro como ligar."
+            ? "Voltei, Richard — lembrei da nossa conversa e do que você me contou. Pode falar no microfone, escrever, mandar foto ou print, ou pedir preço que eu pesquiso e trago os dados com as fontes. E a rotação de chaves está automática: se uma bater no limite, troco sozinho para a próxima. Novidade: agora tenho a ponte com o Termux — com o selo “Ponte: ligada” no topo, pede “desinstala o Pierre”, “abre o app WhatsApp” ou “executa o comando: ls” que eu executo no celular, mostrando o comando e pedindo sua confirmação antes. Se o selo estiver “desligada”, toca nele que eu te mostro como ligar. E acabou o troca-troca de arquivo: as versões novas chegam sozinhas do seu GitHub — quando tiver uma, o aviso verde “Nova versão do Jarvis chegou” aparece no topo e você só toca em Atualizar agora."
             : "Olá, Richard. Sou seu Jarvis completo e gratuito: fala no microfone, escreve ou manda foto/print pelo botão aqui embaixo. Eu pesquiso de verdade (notícias, comparativo de preços com fontes), leio foto, sei a temperatura do seu bairro por horário, crio aplicativos, abro sites, traço rota, coloco lembrete com hora marcada, traduzo, resumo texto e guardo memória aqui no aparelho. Com a ponte do Termux ligada (selo no topo), também executo no celular: “desinstala o Pierre”, “abre o app…” e “executa o comando: …”, sempre com sua confirmação. Se uma chave bater no limite gratuito, troco sozinho para a próxima — você não precisa fazer nada. Se eu não souber ou não confirmar, eu digo: não invento nada.");
         } else {
           addMessage("jarvis",
