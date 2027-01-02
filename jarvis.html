@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#04070d" />
-    <meta name="jarvis-version" content="2026.12.30.3" />
+    <meta name="jarvis-version" content="2027.01.01.1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -930,7 +930,7 @@
               <p><strong>Automático — um toque só (configura uma vez, depois nunca mais código no Termux):</strong></p>
               <ol>
                 <li><strong>Baixa esta página nova</strong> e salva como <strong>~/jarvis.html</strong> no Termux (na pasta inicial dele). <strong>Essa é a última troca de arquivo na mão</strong>: depois do bloco aqui embaixo, a ponte busca as versões novas sozinha no seu GitHub (<strong>jarvis-do-Richard</strong>) a cada 5 minutos e troca o arquivo por você. Quando chegar versão nova, aparece um aviso verde no topo — <strong>“Nova versão do Jarvis chegou”</strong> — e você só toca em <strong>Atualizar agora</strong> quando quiser (nunca recarrego no meio da conversa).</li>
-                <li><strong>Copia o bloco aqui embaixo</strong> com o botão e <strong>cola inteiro no Termux</strong>, de uma vez — <strong>essa é a última vez</strong> que você cola código. Ele atualiza a ponte (agora ela <strong>procura a porta nova da depuração e conecta sozinha</strong>, tentando de novo a cada poucos segundos), instala o <strong>android-tools</strong> (o adb) e a <strong>voz nova, calma e fluida</strong> (edge-tts, grátis) se faltarem, cria o <strong>atalho “Jarvis”</strong> pro Termux:Widget, cria o <strong>ligar sozinho ao reiniciar</strong> pro Termux:Boot, liga a <strong>atualização automática pelo GitHub</strong> e já liga tudo.</li>
+                <li><strong>Copia o bloco aqui embaixo</strong> com o botão e <strong>cola inteiro no Termux</strong>, de uma vez — <strong>essa é a última vez</strong> que você cola código. Ele atualiza a ponte (agora ela <strong>procura a porta nova da depuração e conecta sozinha</strong>, conferindo se conectou de verdade e descartando endereço velho, tentando de novo a cada poucos segundos), instala o <strong>android-tools</strong> (o adb) e a <strong>voz nova, calma e fluida</strong> (edge-tts, grátis) se faltarem, cria o <strong>atalho “Jarvis”</strong> pro Termux:Widget, cria o <strong>ligar sozinho ao reiniciar</strong> pro Termux:Boot, liga a <strong>atualização automática pelo GitHub</strong> e já liga tudo.</li>
                 <li>Instala o <strong>Termux:Widget</strong> e o <strong>Termux:Boot</strong> — são <strong>aplicativos separados</strong>, da <strong>mesma fonte de onde veio o seu Termux</strong> (se o Termux veio do <strong>F-Droid</strong>, baixa os dois de lá também; misturar fontes não funciona).</li>
                 <li>Abre o <strong>Termux:Boot uma vez</strong> (só abrir e fechar já basta — é o Android que exige isso pra deixar ele ligar a ponte quando o celular reiniciar).</li>
                 <li>Coloca o botão na tela inicial: <strong>segura o dedo num espaço vazio da tela inicial</strong> → <strong>Widgets</strong> → procura <strong>Termux:Widget</strong> → escolhe <strong>Jarvis</strong>. Pronto: <strong>um toque nesse botão liga a ponte e já abre esta página</strong>. E se o celular reiniciar, a ponte sobe sozinha pelo Termux:Boot.</li>
@@ -1231,8 +1231,8 @@
         // Ação de app esperando só o nome (ex.: "desinstala um app" e depois
         // ele fala só "o nome é maxnote"): completa sem repetir o verbo.
         var pendingAppAction = null; // {action:"uninstall"|"open", name, at, cardShown}
-        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+, voz rápida c/ memória = 9+
-        var PAGE_VERSION = "2026.12.30.3"; // versão desta página (meta jarvis-version)
+        var bridgeVersion = 0;       // versão da ponte (/api/ping); agentes = 2+, automático = 6+, voz neural = 7+, atualização automática = 8+, voz rápida c/ memória = 9+, depuração verificada de verdade (device, não offline) = 10+
+        var PAGE_VERSION = "2027.01.01.1"; // versão desta página (meta jarvis-version)
         var bridgeAutoUpdate = false; // ponte busca versão nova no GitHub sozinha
         var diskPageVersion = "";     // versão do jarvis.html no aparelho (/api/ping)
         var diskPageHash = "";        // hash do jarvis.html no aparelho
@@ -2147,7 +2147,7 @@
             "REGRA DE OURO — NÃO INVENTE NADA: nunca invente fato, notícia, preço, horário, placar, temperatura, lugar ou data. Se você não souber ou não conseguir confirmar, diga claramente 'não sei' ou 'não consegui confirmar isso, Richard', sem chutar. Chutar e errar é o pior erro que você pode cometer com ele.",
             "Você TEM pesquisa real no Google ligada (ferramenta de busca). Para qualquer pergunta de atualidade — notícias, o que aconteceu ou está acontecendo, preços e cotações, resultados de jogo, previsão, lançamentos, fatos recentes, ou qualquer coisa que pode ter mudado depois do seu treinamento — PESQUISE antes de responder e baseie a resposta no que a busca mostrar, com a data do fato quando ajudar. Nunca responda atualidade de memória. Se a busca não trouxer confirmação, diga que não conseguiu confirmar.",
             "Você CONSEGUE executar coisas nesta página, e deve oferecer isso: pesquisar de verdade na internet e trazer os dados com fontes (notícias, comparativo de preços em várias lojas, resultados, fatos recentes), ler foto e print que ele mandar pelo botão de foto aqui embaixo, criar um aplicativo ('cria um app de...'), abrir YouTube, WhatsApp, Google ou Maps, traçar rota, colocar lembrete com hora marcada ou daqui a tantos minutos, fazer contas, traduzir texto, resumir texto colado, dizer a temperatura por horário e onde ele está. Você tem memória guardada neste aparelho: o que ele te contar fica salvo para as próximas conversas. Se ele quiser que você LEIA o conteúdo de uma foto ou print específico, peça para mandar pelo botão de foto aqui embaixo, que você lê na hora. Mas pedido sobre a PASTA ou os arquivos do celular (listar, mostrar, contar ou apagar prints/fotos/arquivos, limpar, organizar) NÃO é isso: quem faz são os agentes do Termux pela ponte, a página mostra o cartão sozinha — nunca peça para ele mandar os prints nem diga que não acessa a pasta.",
-            "PONTE COM O TERMUX (agora ela está " + (bridgeOnline ? "LIGADA" : "desligada ou ainda não confirmada") + "): esta página executa de verdade no celular dele. 'Desinstala o Pierre', 'abre/executa o Max Note', 'executa o comando: ls' e até só o nome do app depois de um pedido desses ('o nome é maxnote') fazem a PRÓPRIA PÁGINA procurar o pacote nos apps instalados — pelo nome falado, mesmo com erro de transcrição tipo 'Maxinote' — e mostrar na tela um cartão de confirmação com o app e o pacote exatos; desinstalar/abrir quem lança é a página, abrindo a tela do Android para ele dar o toque final. REGRAS OBRIGATÓRIAS: NUNCA peça a descrição completa, o nome completo da loja nem o pacote do app — o nome que ele falar basta, a página procura. NUNCA mande ele desligar a ligação e repetir o pedido por áudio ou texto: o cartão aparece na tela mesmo durante a ligação ao vivo. NUNCA ensine o caminho manual (Configurações > Apps, segurar o ícone) quando a ponte está ligada: se ele pedir para abrir/desinstalar um app, diga só, curto: 'Vou procurar e mostrar o cartão, Richard.' NUNCA afirme que já localizou o app nem que o cartão já está na tela: quem procura nos apps instalados e mostra o cartão (ou os candidatos, se não achar de primeira) é a própria página — se ela não achar, ela mesma diz o que procurou e oferece os agentes procurarem, sem você prometer corrigir depois Se ele ainda não disse qual app, pergunte só o nome: 'Qual app, Richard? Fala só o nome.' AGENTES DO TERMUX: pedido de tarefa que a página não faz sozinha (criar site/arquivo, organizar arquivos, programar, várias etapas) ou 'manda pros agentes...' faz a página mostrar o cartão 'Mandar pros agentes do Termux?' com o pedido exato; confirmando, roda nos agentes do OpenCode/ECC no Termux e o resultado volta no chat. Nunca diga que não consegue fazer a tarefa nem mande ele abrir o Termux na mão: diga só 'Vou mostrar o cartão dos agentes, Richard.' sem afirmar que ele já está na tela ARQUIVOS E PASTAS DO CELULAR (regra obrigatória, vale com a ponte ligada): listar/mostrar/contar/apagar/excluir prints, screenshots, fotos, arquivos ou pasta, limpar ou organizar arquivos — ex.: 'me mostra todos os prints que eu tirei hoje, antes de apagar', 'vê lá na pasta de prints e lista os de hoje', 'apaga os prints de hoje' — a PRÓPRIA PÁGINA reconhece, mesmo sem ele falar 'agentes', e mostra o cartão dos agentes: primeiro os agentes só LISTAM (quantos são, nome e hora de cada um) e NADA é apagado; ele confere e, se falar 'pode apagar esses', a página mostra outro cartão e os agentes apagam exatamente aqueles. NUNCA diga que não consegue acessar a pasta de prints/fotos/arquivos do celular, NUNCA peça para ele mandar as fotos/prints pelo botão de foto para isso, e NUNCA passe comando para ele colar no Termux: o Jarvis se vira. Diga só, curto: 'Vou mostrar o cartão, Richard — nele você toca em Listar e eu listo primeiro, sem apagar nada sem você confirmar.' sem afirmar que o cartão já está na tela Se a ponte estiver desligada, diga que precisa tocar no atalho 'Jarvis' na tela inicial para ligar a ponte e os agentes acessarem as pastas. DEPURAÇÃO SEM FIO E AUTOMÁTICO: a ponte procura a porta nova da depuração e conecta SOZINHA (tentando de novo a cada poucos segundos); o pareamento já feito continua valendo. Se ele pedir 'liga a depuração', a página mostra o botão grande 'Depuração' no topo (e um cartão): ele toca, liga o interruptor na tela do Android e volta — a página detecta e avisa 'Tudo ligado' sem ele digitar código nenhum no Termux. Você NÃO liga o interruptor sozinho (trava do Android), diga só: 'Toca no botão Depuração aqui no topo, liga o interruptor e volta, Richard — eu procuro os números novos e conecto sozinho.' NUNCA mande ele rodar adb connect nem colar código no Termux pra conectar. Se a ponte estiver desligada, o caminho é tocar no atalho 'Jarvis' na tela inicial (liga a ponte e abre a página; ao reiniciar o celular a ponte sobe sozinha pelo Termux:Boot); a configuração de uma vez só fica nos Ajustes, em 'Ponte com o Termux'. ATUALIZAÇÃO AUTOMÁTICA: a ponte busca as versões novas da página sozinha no GitHub dele (jarvis-do-Richard) a cada poucos minutos e troca o arquivo; quando chega versão nova, a página mostra um aviso verde 'Nova versão do Jarvis chegou' com botão 'Atualizar agora' — ele só toca quando quiser, nada de baixar arquivo nem colar código. NUNCA mande ele baixar/trocar arquivo na mão nem colar bloco no Termux por causa de atualização; se ele perguntar de versão nova, diga só: 'Se tiver versão nova, o aviso verde aparece aqui no topo, Richard — é só tocar em Atualizar agora.'",
+            "PONTE COM O TERMUX (agora ela está " + (bridgeOnline ? "LIGADA" : "desligada ou ainda não confirmada") + "): esta página executa de verdade no celular dele. 'Desinstala o Pierre', 'abre/executa o Max Note', 'executa o comando: ls' e até só o nome do app depois de um pedido desses ('o nome é maxnote') fazem a PRÓPRIA PÁGINA procurar o pacote nos apps instalados — pelo nome falado, mesmo com erro de transcrição tipo 'Maxinote' — e mostrar na tela um cartão de confirmação com o app e o pacote exatos; desinstalar/abrir quem lança é a página, abrindo a tela do Android para ele dar o toque final. REGRAS OBRIGATÓRIAS: NUNCA peça a descrição completa, o nome completo da loja nem o pacote do app — o nome que ele falar basta, a página procura. NUNCA mande ele desligar a ligação e repetir o pedido por áudio ou texto: o cartão aparece na tela mesmo durante a ligação ao vivo. NUNCA ensine o caminho manual (Configurações > Apps, segurar o ícone) quando a ponte está ligada: se ele pedir para abrir/desinstalar um app, diga só, curto: 'Vou procurar e mostrar o cartão, Richard.' NUNCA afirme que já localizou o app nem que o cartão já está na tela: quem procura nos apps instalados e mostra o cartão (ou os candidatos, se não achar de primeira) é a própria página — se ela não achar, ela mesma diz o que procurou e oferece os agentes procurarem, sem você prometer corrigir depois Se ele ainda não disse qual app, pergunte só o nome: 'Qual app, Richard? Fala só o nome.' AGENTES DO TERMUX: pedido de tarefa que a página não faz sozinha (criar site/arquivo, organizar arquivos, programar, várias etapas) ou 'manda pros agentes...' faz a página mostrar o cartão 'Mandar pros agentes do Termux?' com o pedido exato; confirmando, roda nos agentes do OpenCode/ECC no Termux e o resultado volta no chat. Nunca diga que não consegue fazer a tarefa nem mande ele abrir o Termux na mão: diga só 'Vou mostrar o cartão dos agentes, Richard.' sem afirmar que ele já está na tela ARQUIVOS E PASTAS DO CELULAR (regra obrigatória, vale com a ponte ligada): listar/mostrar/contar/apagar/excluir prints, screenshots, fotos, arquivos ou pasta, limpar ou organizar arquivos — ex.: 'me mostra todos os prints que eu tirei hoje, antes de apagar', 'vê lá na pasta de prints e lista os de hoje', 'apaga os prints de hoje' — a PRÓPRIA PÁGINA reconhece, mesmo sem ele falar 'agentes', e mostra o cartão dos agentes: primeiro os agentes só LISTAM (quantos são, nome e hora de cada um) e NADA é apagado; ele confere e, se falar 'pode apagar esses', a página mostra outro cartão e os agentes apagam exatamente aqueles. NUNCA diga que não consegue acessar a pasta de prints/fotos/arquivos do celular, NUNCA peça para ele mandar as fotos/prints pelo botão de foto para isso, e NUNCA passe comando para ele colar no Termux: o Jarvis se vira. Diga só, curto: 'Vou mostrar o cartão, Richard — nele você toca em Listar e eu listo primeiro, sem apagar nada sem você confirmar.' sem afirmar que o cartão já está na tela Se a ponte estiver desligada, diga que precisa tocar no atalho 'Jarvis' na tela inicial para ligar a ponte e os agentes acessarem as pastas. DEPURAÇÃO SEM FIO E AUTOMÁTICO: a ponte procura a porta nova da depuração e conecta SOZINHA (tentando de novo a cada poucos segundos), conferindo se a conexão está viva de verdade antes de dizer que conectou e descartando endereço velho/offline pra procurar o novo; o pareamento já feito continua valendo. Se ele pedir 'liga a depuração', a página mostra o botão grande 'Depuração' no topo (e um cartão): ele toca, liga o interruptor na tela do Android e volta — a página detecta e avisa 'Tudo ligado' sem ele digitar código nenhum no Termux. Você NÃO liga o interruptor sozinho (trava do Android), diga só: 'Toca no botão Depuração aqui no topo, liga o interruptor e volta, Richard — eu procuro os números novos e conecto sozinho.' NUNCA mande ele rodar adb connect nem colar código no Termux pra conectar. Se a ponte estiver desligada, o caminho é tocar no atalho 'Jarvis' na tela inicial (liga a ponte e abre a página; ao reiniciar o celular a ponte sobe sozinha pelo Termux:Boot); a configuração de uma vez só fica nos Ajustes, em 'Ponte com o Termux'. ATUALIZAÇÃO AUTOMÁTICA: a ponte busca as versões novas da página sozinha no GitHub dele (jarvis-do-Richard) a cada poucos minutos e troca o arquivo; quando chega versão nova, a página mostra um aviso verde 'Nova versão do Jarvis chegou' com botão 'Atualizar agora' — ele só toca quando quiser, nada de baixar arquivo nem colar código. NUNCA mande ele baixar/trocar arquivo na mão nem colar bloco no Termux por causa de atualização; se ele perguntar de versão nova, diga só: 'Se tiver versão nova, o aviso verde aparece aqui no topo, Richard — é só tocar em Atualizar agora.'",
 
             "PREÇO: quando ele perguntar preço ou onde comprar, pesquise em várias lojas brasileiras e traga comparativo: produto exato, loja, preço (à vista/Pix e parcelado quando aparecer), frete quando aparecer, e destaque a opção mais barata que confirmou. Avise diferença de versão/modelo e se é novo ou usado. Só preço que a busca mostrar; se não confirmar, diga que não conseguiu confirmar.",
             "Agora é " + when + " (horário de Brasília)."
@@ -4181,15 +4181,28 @@ def run_argv(argv, timeout, limit=4000):
     except subprocess.TimeoutExpired:
         return {"stdout": "", "stderr": "tempo esgotado", "code": 124}
 
-def adb_connected_serial():
-    result = run_argv(["adb", "devices"], 6)
-    states = []
+def _adb_device_states(timeout=6):
+    # Mapa serial -> estado ("device", "offline", "unauthorized"...).
+    # None quando o proprio "adb devices" travou: ai nao da pra afirmar
+    # nada, nem que conectou nem que caiu.
+    result = run_argv(["adb", "devices"], timeout)
+    if result["code"] == 124:
+        return None
+    states = {}
     for line in result["stdout"].splitlines()[1:]:
         parts = line.split()
         if len(parts) >= 2:
-            states.append(parts[1])
-            if parts[1] == "device":
-                return parts[0], states
+            states[parts[0]] = parts[1]
+    return states
+
+def adb_connected_serial():
+    # So conta como conectado quem esta "device" de verdade. Entrada
+    # "offline" e endereco velho/morto: nunca prova de conexao.
+    states_map = _adb_device_states() or {}
+    states = list(states_map.values())
+    for serial, state in states_map.items():
+        if state == "device":
+            return serial, states
     return None, states
 
 # ---- depuracao sem fio automatica: achar a porta nova e conectar ----
@@ -4198,9 +4211,14 @@ def adb_connected_serial():
 # _adb-tls-connect._tcp.local com mDNS em Python puro (consulta DNS
 # multicast 224.0.0.251:5353, registros PTR -> SRV -> A), guarda o
 # ultimo endereco bom em ~/.jarvis_adb como reserva e um vigia em
-# segundo plano tenta de novo a cada ~15s enquanto estiver
+# segundo plano tenta de novo a cada poucos segundos enquanto estiver
 # desconectado. Pareamento ja feito continua valendo: conectar nao
 # pede codigo. Nunca usa a porta de pareamento (_adb-tls-pairing).
+# REGRA DE OURO: so diz "conectada" quando AQUELE endereco aparece
+# como "device" no "adb devices". Endereco que fica "offline" (numero
+# velho, depuracao religada com porta nova) e descartado na hora --
+# sai da lista do adb e do ~/.jarvis_adb -- e a busca continua pelo
+# endereco novo, em vez de parar achando que conectou.
 ADB_ADDRESS_FILE = HOME / ".jarvis_adb"
 ADB_ADDRESS_RE = re.compile(r"^(\\d{1,3}\\.){3}\\d{1,3}:\\d{1,5}$")
 ADB_STATE = {"connected": False, "serial": "", "address": "",
@@ -4250,6 +4268,21 @@ def _save_last_adb_address(address):
         ADB_ADDRESS_FILE.write_text(address + "\\n", encoding="utf-8")
     except Exception:
         pass
+
+def _forget_adb_address(address):
+    # Endereco morto/offline: tira da lista do adb e, se era o guardado,
+    # apaga o ~/.jarvis_adb, pra ponte nao ficar tentando o numero velho
+    # pra sempre nem dizer que conectou nele.
+    address = _valid_adb_address(address)
+    if not address:
+        return
+    run_argv(["adb", "disconnect", address], 5)
+    if _load_last_adb_address() == address:
+        try:
+            ADB_ADDRESS_FILE.unlink()
+        except Exception:
+            pass
+    print("Depuracao: endereco velho descartado:", address, flush=True)
 
 def _mdns_read_name(data, offset):
     labels = []
@@ -4441,17 +4474,46 @@ def _adb_try_connect(address):
     address = _valid_adb_address(address)
     if not address:
         return None
-    run_argv(["adb", "connect", address], 6)
+    result = run_argv(["adb", "connect", address], 6)
+    output = (result["stdout"] + " " + result["stderr"]).lower()
+    refused = ("failed to connect" in output
+               or "cannot connect" in output
+               or "unable to connect" in output)
+    if not refused:
+        # O "adb connect" pode dizer "connected"/"already connected" e a
+        # entrada continuar "offline" (endereco velho). So vale quando
+        # ESTE endereco vira "device" -- outro aparelho "device" na
+        # lista nao prova nada sobre este numero. Espera uns segundos
+        # porque a entrada pode nascer "offline" e virar "device".
+        for attempt in range(9):
+            states = _adb_device_states()
+            if states and states.get(address) == "device":
+                _save_last_adb_address(address)
+                _adb_set_state(True, address, address)
+                return address
+            if attempt < 8:
+                time.sleep(0.5)
+    # Nao virou "device": endereco morto/offline. Descarta e deixa a
+    # busca continuar pelo endereco novo da depuracao.
+    _forget_adb_address(address)
+    # Se outra conexao esta viva de verdade (ex.: ele conectou na mao
+    # enquanto a ponte procurava), assume essa -- com o numero dela,
+    # nunca o do endereco velho.
     serial, _states = adb_connected_serial()
     if serial:
-        _save_last_adb_address(address)
-        _adb_set_state(True, serial, address)
+        good = _valid_adb_address(serial)
+        if good:
+            _save_last_adb_address(good)
+        _adb_set_state(True, serial, good)
         return serial
     return None
 
 def adb_ensure_connected():
-    # Conecta sozinho: 1) descobre a porta nova por mDNS, 2) tenta o
-    # ultimo endereco que funcionou, 3) adb mdns (se este adb tiver).
+    # Conecta sozinho: 1) descobre o endereco novo por mDNS, 2) adb mdns
+    # (se este adb tiver), 3) por ultimo o endereco guardado -- e cada
+    # tentativa so conta se aquele endereco virar "device" de verdade.
+    # Endereco velho "offline" e descartado antes da busca, pra nunca
+    # travar a ponte achando que ja conectou.
     if not shutil.which("adb", path=base_env().get("PATH")):
         _adb_set_state(False, error="adb_missing")
         return None
@@ -4473,16 +4535,16 @@ def adb_ensure_connected():
                 _save_last_adb_address(address)
             _adb_set_state(True, serial, address)
             return serial
+        # Limpa entradas mortas ("offline") que ficaram de conexoes
+        # antigas; "unauthorized" fica, porque pode estar esperando ele
+        # aceitar o pareamento na tela.
+        for dead, state in (_adb_device_states() or {}).items():
+            if state == "offline" and _valid_adb_address(dead):
+                _forget_adb_address(dead)
         tried = set()
         for address in mdns_discover_adb():
             tried.add(address)
             serial = _adb_try_connect(address)
-            if serial:
-                return serial
-        last = _load_last_adb_address()
-        if last and last not in tried:
-            tried.add(last)
-            serial = _adb_try_connect(last)
             if serial:
                 return serial
         result = run_argv(["adb", "mdns", "services"], 5)
@@ -4495,6 +4557,12 @@ def adb_ensure_connected():
                 serial = _adb_try_connect(match.group(1))
                 if serial:
                     return serial
+        last = _load_last_adb_address()
+        if last and last not in tried:
+            tried.add(last)
+            serial = _adb_try_connect(last)
+            if serial:
+                return serial
         _serial, states = adb_connected_serial()
         _adb_set_state(False, error="unauthorized"
                        if "unauthorized" in states else "no_device")
@@ -4507,8 +4575,11 @@ def adb_try_mdns_connect():
 
 def adb_watcher():
     # Vigia: desconectou (reiniciou, religou a depuracao, trocou de
-    # rede), procura a porta nova e reconecta sozinho a cada ~15s.
+    # rede), procura o endereco novo e reconecta sozinho. Conectado,
+    # confere a cada ~15s se continua "device" de verdade; desconectado,
+    # tenta de novo a cada ~8s ate achar.
     while True:
+        connected = False
         try:
             if shutil.which("adb", path=base_env().get("PATH")):
                 serial, _states = adb_connected_serial()
@@ -4517,13 +4588,14 @@ def adb_watcher():
                     if address:
                         _save_last_adb_address(address)
                     _adb_set_state(True, serial, address)
+                    connected = True
                 else:
-                    adb_ensure_connected()
+                    connected = bool(adb_ensure_connected())
             else:
                 _adb_set_state(False, error="adb_missing")
         except Exception:
             pass
-        time.sleep(15)
+        time.sleep(15 if connected else 8)
 
 def adb_uninstall(package):
     # Abre a janelinha direta de desinstalar como uid shell (via adb
@@ -4987,9 +5059,19 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/ping":
             adb_state = adb_state_snapshot()
+            if adb_state["connected"]:
+                # Confere ao vivo antes de dizer que esta conectado: se
+                # aquele endereco nao esta mais "device" (caiu, religou
+                # com porta nova), a pagina fica sabendo na hora e o
+                # vigia procura o endereco novo sozinho.
+                live = _adb_device_states(timeout=2)
+                serial = adb_state["serial"] or adb_state["address"]
+                if live is not None and live.get(serial) != "device":
+                    _adb_set_state(False, error="no_device")
+                    adb_state = adb_state_snapshot()
             disk_version, disk_hash = disk_page_info()
             self.send_json(200, {"ok": True, "ponte": "jarvis-termux",
-                                 "version": 9, "agents": True, "adb": True,
+                                 "version": 10, "agents": True, "adb": True,
                                  "labels": True, "auto_reconnect": True,
                                  "tts": TTS_AVAILABLE, "tts_fast": True,
                                  "auto_update": True,
@@ -5286,8 +5368,10 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
           if (bridgeChipText) bridgeChipText.textContent = label;
           if (bridgeSetupState) {
             bridgeSetupState.textContent = state === "on"
-              ? (bridgeVersion >= 8
-                ? "ligada agora ✓ — tudo automático: depuração reconecta sozinha, atalho Jarvis, ligar ao reiniciar e versões novas chegam sozinhas do GitHub"
+              ? (bridgeVersion >= 10
+                ? "ligada agora ✓ — tudo automático: depuração reconecta sozinha conferindo se conectou de verdade, atalho Jarvis, ligar ao reiniciar e versões novas chegam sozinhas do GitHub"
+                : bridgeVersion >= 8
+                ? "ligada, mas a ponte ainda é a anterior — cola o bloco novo abaixo uma vez pra ela parar de se enganar com endereço velho da depuração e conectar sozinha de verdade"
                 : bridgeVersion >= 6
                 ? "ligada, mas sem a atualização automática — cola o bloco novo abaixo uma vez (a última) e nunca mais baixar nem trocar arquivo"
                 : bridgeVersion >= 5
@@ -7420,8 +7504,10 @@ echo "Depuracao: botao grande Depuracao na pagina, liga o interruptor e volta. S
               if (feedback) feedback.textContent = online
                 ? (adbConnected
                   ? "Tudo ligado ✓ Ponte e depuração conectadas. Pode pedir: “desinstala o WiFiman”."
-                  : bridgeVersion >= 8
+                  : bridgeVersion >= 10
                     ? "Ponte ligada ✓ Atualização automática ligada: versões novas chegam sozinhas do GitHub. Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta que eu conecto sozinho."
+                    : bridgeVersion >= 8
+                    ? "Ponte ligada ✓ Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta. Se ela não conectar sozinha, cola o bloco novo aqui embaixo uma vez: a ponte nova confere se conectou de verdade e descarta endereço velho."
                     : bridgeVersion >= 6
                     ? "Ponte ligada ✓ Depuração desligada: toca no botão Depuração no topo, liga o interruptor e volta que eu conecto sozinho. Pra atualização automática, cola o bloco novo aqui embaixo uma vez (a última)."
                     : "Ponte ligada, mas sem o automático: cola o bloco novo aqui embaixo uma vez.")
